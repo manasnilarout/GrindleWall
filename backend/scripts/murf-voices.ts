@@ -1,10 +1,12 @@
 /**
  * Regenerates `src/providers/murf-catalog.ts` from Murf's live voice list.
  *
- * Falcon 2 and Gen2 each have their OWN voice catalog — 137 and 163 voices with
- * only 100 in common — and asking one model for the other's voice is a hard
- * error ("Invalid voice_id ... not supported for the selected model"). So the
- * list is fetched per model and the UI offers a voice list per model.
+ * Falcon 2.1 and Gen2 each have their OWN voice catalog — 137 and 163 voices,
+ * with 100 in common, on the list fetched 2026-09-05 — and asking one model for
+ * the other's voice is a hard error ("Invalid voice_id ... not supported for
+ * the selected model"). So the list is fetched per model and the UI offers a
+ * voice list per model. The voices reference (read 2026-11-30) says to pass
+ * `model=falcon-2.1` or `model=gen2`.
  *
  *   npx tsx scripts/murf-voices.ts            # rewrite the catalog module
  *   npx tsx scripts/murf-voices.ts --print    # print it instead, change nothing
@@ -33,7 +35,7 @@ interface MurfVoice {
   supportedLocales?: Record<string, { detail?: string; availableStyles?: string[] }> | null;
 }
 
-async function fetchVoices(model: 'FALCON' | 'GEN2'): Promise<MurfVoice[]> {
+async function fetchVoices(model: 'falcon-2.1' | 'gen2'): Promise<MurfVoice[]> {
   const res = await fetch(`https://api.murf.ai/v1/speech/voices?model=${model}`, {
     headers: { 'api-key': KEY! },
   });
@@ -91,15 +93,15 @@ function localeRows(voices: MurfVoice[]): string[] {
     .map(([id, name]) => `  { id: '${esc(id)}', name: '${esc(name)} (${id})' },`);
 }
 
-const falcon = await fetchVoices('FALCON');
-const gen2 = await fetchVoices('GEN2');
+const falcon = await fetchVoices('falcon-2.1');
+const gen2 = await fetchVoices('gen2');
 
 const header = `/**
  * Murf's voice catalogue, per model. GENERATED — do not hand-edit.
  *
  *   cd backend && npm run murf:voices
  *
- * Falcon 2 and Gen2 do not share a voice list: ${falcon.length} and ${gen2.length} voices with
+ * Falcon 2.1 and Gen2 do not share a voice list: ${falcon.length} and ${gen2.length} voices with
  * ${falcon.filter((v) => gen2.some((g) => g.voiceId === v.voiceId)).length} in common. Offering one model the other's voice is a hard
  * error from the vendor, which is why these lists hang off the model rather than
  * off the provider. Read from the live API on ${new Date().toISOString().slice(0, 10)}.
@@ -135,7 +137,7 @@ if (printOnly) {
   console.log(`wrote ${OUT}`);
 }
 console.log(
-  `FALCON ${falcon.length} voices / ${localeRows(falcon).length} locales · ` +
-    `GEN2 ${gen2.length} voices / ${localeRows(gen2).length} locales`,
+  `falcon-2.1 ${falcon.length} voices / ${localeRows(falcon).length} locales · ` +
+    `gen2 ${gen2.length} voices / ${localeRows(gen2).length} locales`,
 );
 process.exit(0);

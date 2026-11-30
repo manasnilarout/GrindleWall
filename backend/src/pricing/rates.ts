@@ -86,6 +86,10 @@ const SARVAM_SRC = 'https://docs.sarvam.ai/api/getting-started/pricing';
 const SARVAM_PLANS_SRC = 'https://www.sarvam.ai/api-pricing';
 const GEMINI_SRC = 'https://ai.google.dev/gemini-api/docs/pricing';
 const MURF_SRC = 'https://help.murf.ai/murf-api-plans-and-limits';
+/** Falcon 2.1's own page, which prices that model. Read 2026-11-30. */
+const MURF_FALCON_SRC = 'https://murf.ai/api/docs/models/falcon-2-1';
+/** The public pricing page, which splits Falcon 2.1 from studio (Gen2). Read 2026-11-30. */
+const MURF_PRICING_SRC = 'https://murf.ai/pricing';
 const OPENAI_SRC = 'https://developers.openai.com/api/docs/pricing';
 const ELEVENLABS_SRC = 'https://elevenlabs.io/pricing';
 const ANTHROPIC_SRC = 'https://platform.claude.com/docs/en/about-claude/pricing';
@@ -290,6 +294,38 @@ function anthropic(input: number, output: number, cachedInput: number, note: str
     checkedOn: '2026-10-25',
     confidence: 'verified',
     note: `Thinking tokens are billed at the output rate and are already inside outputTokens. ${note}`,
+  };
+}
+
+/**
+ * Murf prices characters in USD. Two pages read 2026-11-30 name Falcon 2.1 at
+ * 1 cent per 1,000 characters (the model page and murf.ai/pricing). The same
+ * pricing page lists studio synthesis, which is Gen2, at $0.03 per 1,000.
+ * help.murf.ai still quotes one pay-as-you-go rate of $0.03 per 1,000 and does
+ * not name Falcon 2.1, so the Falcon figure stays ambiguous until an invoice
+ * confirms which rate this account is billed at.
+ */
+const MURF_FALCON_NOTE =
+  'Falcon 2.1 page, read 2026-11-30: "Falcon 2.1 costs 1 cent per 1000 characters." ' +
+  'murf.ai/pricing lists the same $0.01/1000 characters for Falcon 2.1. ' +
+  `${MURF_SRC} still quotes one pay-as-you-go rate of $0.03 per 1,000 characters and does not split Falcon 2.1 out. ` +
+  'Not reconciled against an invoice.';
+const MURF_GEN2_NOTE =
+  'murf.ai/pricing, read 2026-11-30, lists studio-quality synthesis at $0.03 / 1000 characters. ' +
+  `${MURF_SRC} quotes the same $0.03 as the single pay-as-you-go rate. Not reconciled against an invoice.`;
+
+/** Murf TTS: USD per 1K characters. `perThousand` is the published dollar figure. */
+function murfChars(perThousand: number, source: string, note: string): Rate {
+  return {
+    unit: 'characters',
+    currency: 'USD',
+    input: 0,
+    output: perThousand / 1000,
+    rate: `$${perThousand.toFixed(2)} per 1K characters`,
+    source,
+    checkedOn: '2026-11-30',
+    confidence: 'ambiguous',
+    note,
   };
 }
 
@@ -571,19 +607,17 @@ export const RATES: Record<string, ProviderRates> = {
   },
 
   'murf-tts': {
-    fallback: {
-      unit: 'characters',
-      currency: 'USD',
-      input: 0,
-      output: 0.03 / 1000,
-      rate: '$0.03 per 1K characters',
-      source: MURF_SRC,
-      checkedOn: CHECKED,
-      confidence: 'ambiguous',
-      note:
-        'Murf publishes one pay-as-you-go character rate, but markets Falcon separately at "1 cent per minute" ' +
-        'and third parties quote $0.01/1K chars for Falcon specifically. Treat Murf cost as the loosest number here.',
+    models: {
+      // The model page: "Falcon 2.1 costs 1 cent per 1000 characters." The pricing
+      // page lists the same "$0.01/1000 characters for Falcon 2.1". `falcon-2` is
+      // the catalog id this bench used until 2026-11-30; Murf says that id uses
+      // Falcon 2.1, so a record still naming it is priced as Falcon 2.1.
+      'falcon-2.1': murfChars(0.01, MURF_FALCON_SRC, MURF_FALCON_NOTE),
+      'falcon-2': murfChars(0.01, MURF_FALCON_SRC, MURF_FALCON_NOTE),
+      // Pricing page: studio-quality synthesis (Gen2) at $0.03 / 1000 characters.
+      gen2: murfChars(0.03, MURF_PRICING_SRC, MURF_GEN2_NOTE),
     },
+    fallback: murfChars(0.03, MURF_PRICING_SRC, MURF_GEN2_NOTE),
   },
 };
 

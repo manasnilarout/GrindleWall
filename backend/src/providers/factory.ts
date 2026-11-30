@@ -123,12 +123,26 @@ function requireFrom<T>(registry: Map<string, T>, id: string | undefined, kind: 
   return impl;
 }
 
+/**
+ * Catalog ids that replaced an older id of the same model. A saved session or
+ * a script still naming the old id starts on the model it was already using.
+ * The resolved id is what the session records.
+ */
+const MODEL_ALIASES: Record<string, Record<string, string>> = {
+  // Murf's stream reference (read 2026-11-30) lists `falcon-2.1` and says
+  // `falcon-2` is still accepted and uses Falcon 2.1. The catalog offered
+  // `falcon-2` until that id moved here.
+  'murf-tts': { 'falcon-2': 'falcon-2.1' },
+};
+
 function requireModel(providerId: string, modelId: string | undefined): string {
   const entry = findProvider(providerId);
   if (!entry) throw new ProviderError(`Unknown provider: ${providerId}`);
-  if (!modelId) return entry.models[0].id;
-  if (!entry.models.some((m) => m.id === modelId)) {
+  const aliased = modelId ? MODEL_ALIASES[providerId]?.[modelId] : undefined;
+  const id = aliased ?? modelId;
+  if (!id) return entry.models[0].id;
+  if (!entry.models.some((m) => m.id === id)) {
     throw new ProviderError(`${entry.name} has no model "${modelId}"`);
   }
-  return modelId;
+  return id;
 }

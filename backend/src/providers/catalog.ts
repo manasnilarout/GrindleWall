@@ -1013,22 +1013,30 @@ export const CATALOG: ProviderEntry[] = [
     kind: 'tts',
     implemented: true,
     envKeys: ['MURF_API_KEY'],
-    docs: 'https://murf.ai/api/docs/text-to-speech-models/falcon-2-1',
-    // Two transports. falcon-2 goes to POST https://in.api.murf.ai/v1/speech/stream
-    // (India region, HTTP, whole-sentence segments) — moved there 2026-11-05 from
-    // the docs alone and NEVER RUN LIVE; `npm run murf:http:probe` is the check.
-    // gen2 stays on wss://api.murf.ai/v1/speech/stream-input, verified 2026-09-05.
-    // Measured on the WebSocket that day:
+    docs: 'https://murf.ai/api/docs/models/falcon-2-1',
+    // Two transports. falcon-2.1 goes to POST https://in.api.murf.ai/v1/speech/stream
+    // (India region, HTTP, whole-sentence segments). The move off the WebSocket
+    // was written from the docs on 2026-11-05 and has NEVER RUN LIVE;
+    // `npm run murf:http:probe` is the check. Murf's stream reference (read
+    // 2026-11-30) lists `falcon-2.1` as the model value and says the earlier
+    // ids `falcon-2`, `falcon2` and `FALCON` are still accepted and use Falcon
+    // 2.1. The catalog id is `falcon-2.1`; a saved rig still naming `falcon-2`
+    // is carried onto it. gen2 stays on wss://api.murf.ai/v1/speech/stream-input,
+    // verified 2026-09-05. Measured on the WebSocket that day:
     //   · each model has its own voice catalogue, so the voices hang off the model
     //   · Gen2 is not served by the global websocket host at all — the provider
     //     sends it to api.murf.ai, and it is ~12x slower from here
     //   · voice ids are published locale-prefixed (`en-US-natalie`); the bare
     //     display name the docs use (`Namrita`) also resolves, per model
+    // The Falcon voice table was generated 2026-09-05 with `model=FALCON`.
+    // `npm run murf:voices` now asks for `model=falcon-2.1` (the value the
+    // voices reference lists) and has not been re-run, so this list is that
+    // 2026-09-05 fetch.
     models: [
       {
-        id: 'falcon-2',
-        name: 'falcon-2',
-        note: 'HTTP stream via in.api.murf.ai (India) · sent in whole-sentence segments · unmeasured — the ~186ms on file was the old WebSocket path',
+        id: 'falcon-2.1',
+        name: 'falcon-2.1',
+        note: 'HTTP stream via in.api.murf.ai (India) · sent in whole-sentence segments · vendor claims ~100ms time-to-first-audio — unmeasured on this path',
         voices: MURF_FALCON_VOICES,
         languages: MURF_FALCON_LOCALES,
       },

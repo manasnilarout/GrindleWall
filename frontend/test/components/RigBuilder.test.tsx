@@ -224,7 +224,7 @@ describe('RigBuilder', () => {
       const { container } = render(<Harness initial={murfRig} providers={pickerProviders} onChange={onChange} />);
       const model = selectIn('Text to speech', 'Model');
       expect(model.className).toBe('mono');
-      expect([...model.options].map((o) => o.value)).toEqual(['falcon-2', 'gen2']);
+      expect([...model.options].map((o) => o.value)).toEqual(['falcon-2.1', 'gen2']);
       fireEvent.change(model, { target: { value: 'gen2' } });
       expect(lastRig(onChange)).toMatchObject({ ttsModelId: 'gen2', voice: 'en-US-imani', ttsLanguage: 'en-US', customVoiceId: '' });
       expect(voiceRows(container).map((r) => r.querySelector('.id')?.textContent)).toEqual(['en-US-imani']);
@@ -409,7 +409,7 @@ describe('RigBuilder', () => {
     it('follows the rig as it is edited', () => {
       const { container } = render(<Harness initial={baseRig} providers={pickerProviders} systemPrompt="x" />);
       fireEvent.click(chip('TTS', 'Murf Falcon'));
-      expect(container.querySelector('pre.codeblock')?.textContent).toContain('TTS=murf-tts TTS_MODEL=falcon-2 TTS_LANG=en-US VOICE=en-US-natalie');
+      expect(container.querySelector('pre.codeblock')?.textContent).toContain('TTS=murf-tts TTS_MODEL=falcon-2.1 TTS_LANG=en-US VOICE=en-US-natalie');
     });
 
     it('copies through the clipboard and resets the label after a while', async () => {

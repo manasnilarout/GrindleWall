@@ -355,7 +355,7 @@ describe('voicesFor / languagesFor fallbacks', () => {
   });
 
   it('a language with no voices of its own falls through to the model (Murf locales)', () => {
-    for (const l of MURF_FALCON_LOCALES) expect(voicesFor('murf-tts', 'falcon-2', l.id)).toBe(MURF_FALCON_VOICES);
+    for (const l of MURF_FALCON_LOCALES) expect(voicesFor('murf-tts', 'falcon-2.1', l.id)).toBe(MURF_FALCON_VOICES);
     for (const l of MURF_GEN2_LOCALES) expect(voicesFor('murf-tts', 'gen2', l.id)).toBe(MURF_GEN2_VOICES);
   });
 
@@ -456,7 +456,7 @@ describe('Cartesia generated tables', () => {
 
 describe('Murf generated tables', () => {
   const p = findProvider('murf-tts')!;
-  const falcon = p.models.find((m) => m.id === 'falcon-2')!;
+  const falcon = p.models.find((m) => m.id === 'falcon-2.1')!;
   const gen2 = p.models.find((m) => m.id === 'gen2')!;
 
   it('voices and locales hang off the model, not the provider', () => {
@@ -479,7 +479,7 @@ describe('Murf generated tables', () => {
   });
 
   it.each([
-    ['falcon-2', MURF_FALCON_VOICES, MURF_FALCON_LOCALES],
+    ['falcon-2.1', MURF_FALCON_VOICES, MURF_FALCON_LOCALES],
     ['gen2', MURF_GEN2_VOICES, MURF_GEN2_LOCALES],
   ] as const)('%s: every voice id is <published locale>-<name>', (_m, voices, locales) => {
     const locs = ids(locales);

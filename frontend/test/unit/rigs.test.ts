@@ -32,6 +32,7 @@ import {
   mockRealtime,
   mockStt,
   mockTts,
+  murfTts,
   provider,
   rig,
   sarvamStt,
@@ -181,6 +182,23 @@ describe('withDefaults', () => {
   it('carries a renamed model id to its new name', () => {
     expect(withDefaults(rig({ sttModelId: 'saaras:v4-realtime@fast' }), PROVIDERS).sttModelId).toBe('saaras:v4@fast');
     expect(withDefaults(rig({ sttModelId: 'saaras:v4-realtime@balanced' }), PROVIDERS).sttModelId).toBe('saaras:v4@balanced');
+  });
+
+  it('carries a stored murf falcon-2 rig onto falcon-2.1', () => {
+    const falcon21 = {
+      ...murfTts,
+      models: murfTts.models.map((model) =>
+        model.id === 'falcon-2' ? { ...model, id: 'falcon-2.1', name: 'falcon-2.1' } : model,
+      ),
+    };
+    const providers = PROVIDERS.map((p) => (p.id === 'murf-tts' ? falcon21 : p));
+    const healed = withDefaults(
+      rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2', ttsLanguage: 'en-US', voice: 'en-US-falcon-only' }),
+      providers,
+    );
+    expect(healed.ttsModelId).toBe('falcon-2.1');
+    expect(healed.voice).toBe('en-US-falcon-only');
+    expect(healed.ttsLanguage).toBe('en-US');
   });
 
   it('does not rename into a model the provider no longer offers', () => {

@@ -14,7 +14,7 @@ const config: StartConfig = {
   mode: 'pipeline',
   sttProviderId: 'sarvam-stt', sttModelId: 'saaras:v3-realtime@fast',
   llmProviderId: 'google-llm', llmModelId: 'gemini-3.1-flash-lite@minimal',
-  ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2',
+  ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2.1',
   systemPrompt: 'Be brief.', voice: 'en-US-natalie', turnDetection: 'server_vad',
 };
 

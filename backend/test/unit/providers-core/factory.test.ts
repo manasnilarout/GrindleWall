@@ -203,6 +203,13 @@ describe('createSession: rejections', () => {
     expect(() => createSession(ctx(config as Partial<StartConfig>))).toThrow(msg);
   });
 
+  it('a saved murf falcon-2 config starts as falcon-2.1', () => {
+    vi.stubEnv('MURF_API_KEY', 'k');
+    const s = createSession(ctx({ ...MOCKS, ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2' }));
+    expect(s.label).toContain('murf-tts:falcon-2.1');
+    expect(s.label).not.toContain('falcon-2:');
+  });
+
   it('a model id from a different provider of the same kind is refused', () => {
     vi.stubEnv('GOOGLE_API_KEY', 'g');
     expect(() => createSession(ctx({ ...MOCKS, llmProviderId: 'google-llm', llmModelId: 'gpt-4o-mini' }))).toThrow(/has no model "gpt-4o-mini"/);

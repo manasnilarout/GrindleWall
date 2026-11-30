@@ -132,8 +132,8 @@ describe('CARTESIA_USD_PER_CREDIT', () => {
 
   it('does not move any other vendor', async () => {
     const r = await loadRates({ CARTESIA_USD_PER_CREDIT: '1' });
-    const murf = r.priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'falcon-2', unit: 'characters', outputUnits: 1000 }));
-    expect(murf.cost?.amount).toBe(0.03);
+    const murf = r.priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'falcon-2.1', unit: 'characters', outputUnits: 1000 }));
+    expect(murf.cost?.amount).toBe(0.01);
   });
 });
 
@@ -370,7 +370,7 @@ describe('effective (dated step changes)', () => {
 
   it('returns the very same object when no step change is encoded', async () => {
     const r = await loadRates();
-    const rate = r.rateFor('murf-tts', 'falcon-2')!;
+    const rate = r.rateFor('murf-tts', 'falcon-2.1')!;
     expect(r.effective(rate, POST_PROMO)).toBe(rate);
   });
 
@@ -489,9 +489,21 @@ describe('priceLeg — vendor arithmetic, USD and INR on every leg', () => {
     expect(four.cost?.amountUsd).toBe(0.000353); // 0.0333.../94.43 = 0.00035299...
   });
 
-  it('Murf: $0.03 per 1K characters, flagged ambiguous', async () => {
+  it('Murf Falcon 2.1: $0.01 per 1K characters, and the old catalog id prices the same', async () => {
     const r = await loadRates();
-    const p = r.priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'falcon-2', unit: 'characters', outputUnits: 1000 }));
+    for (const modelId of ['falcon-2.1', 'falcon-2']) {
+      const p = r.priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId, unit: 'characters', outputUnits: 1000 }));
+      expect(p.cost?.amount).toBe(0.01);
+      expect(p.cost?.confidence).toBe('ambiguous');
+      expect(p.cost?.rate).toBe('$0.01 per 1K characters');
+      expect(p.cost?.amountInr).toBe(0.9443);
+      expect(p.cost?.note).toContain('1 cent per 1000 characters');
+    }
+  });
+
+  it('Murf Gen2: $0.03 per 1K characters, the studio rate', async () => {
+    const r = await loadRates();
+    const p = r.priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'gen2', unit: 'characters', outputUnits: 1000 }));
     expect(p.cost?.amount).toBe(0.03);
     expect(p.cost?.confidence).toBe('ambiguous');
     expect(p.cost?.amountInr).toBe(2.8329);

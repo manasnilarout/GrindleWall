@@ -164,12 +164,14 @@ console.log('\nCartesia — 1 credit/char, ink-2 3 credits/s, ink-whisper 1 cred
   ok('ink-2 costs 3x ink-whisper', Math.abs((ink2.cost!.amount) - 3 * whisper.cost!.amount) < 1e-9);
 }
 
-console.log('\nMurf — priced, but flagged because the vendor’s own sources disagree');
+console.log('\nMurf — Falcon 2.1 at the model-page rate, still flagged because the help center disagrees');
 {
-  const p = priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'falcon-2', unit: 'characters', outputUnits: 1000, source: 'local' }));
-  check('1000 characters = $0.03', p.cost?.amount, 0.03);
+  const p = priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'falcon-2.1', unit: 'characters', outputUnits: 1000, source: 'local' }));
+  check('1000 characters = $0.01', p.cost?.amount, 0.01);
+  check('the old catalog id prices the same', priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'falcon-2', unit: 'characters', outputUnits: 1000, source: 'local' })).cost?.amount, 0.01);
   check('flagged ambiguous', p.cost?.confidence, 'ambiguous');
-  ok('the conflict is spelled out', (p.cost?.note ?? '').includes('1 cent per minute'));
+  ok('the model-page sentence is quoted', (p.cost?.note ?? '').includes('1 cent per 1000 characters'));
+  ok('the help-center disagreement is spelled out', (p.cost?.note ?? '').includes('$0.03'));
 }
 
 console.log('\nOpenAI Realtime — audio and text tokens are two prices in one request');
