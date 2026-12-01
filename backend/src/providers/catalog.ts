@@ -1029,9 +1029,9 @@ export const CATALOG: ProviderEntry[] = [
     //   · voice ids are published locale-prefixed (`en-US-natalie`); the bare
     //     display name the docs use (`Namrita`) also resolves, per model
     // The Falcon voice table was generated 2026-09-05 with `model=FALCON`.
-    // `npm run murf:voices` now asks for `model=falcon-2.1` (the value the
-    // voices reference lists) and has not been re-run, so this list is that
-    // 2026-09-05 fetch.
+    // `npm run murf:voices` still sends `FALCON` and `GEN2`. The voices
+    // reference (read 2026-11-30) lists `model=falcon-2.1` and `model=gen2`;
+    // those query values have not been run, so this list is the 2026-09-05 fetch.
     models: [
       {
         id: 'falcon-2.1',

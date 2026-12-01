@@ -1298,16 +1298,23 @@ check('withDefaults rejects a cross-kind slot', () => {
   return crossed.sttProviderId;
 }, ['mock-stt']);
 
-// A rig saved on `saaras:v4-realtime@…` (the catalog's id until 2026-10-20) must
-// come back on the same model under its new id, not drop to models[0] — v3.
-check('withDefaults carries a stored falcon-2 rig onto falcon-2.1', () => {
-  const healed = withDefaults({ ...murfRig, ttsModelId: 'falcon-2' }, pickerProviders);
+// falcon-2.1 is not the first model in this list, so dropping the rename would
+// land on gen2 and lose the Falcon voice.
+check('withDefaults carries a stored falcon-2 rig onto falcon-2.1, not the first model', () => {
+  const providers = pickerProviders.map((p) =>
+    p.id === 'murf-tts' ? { ...p, models: [p.models[1], p.models[0]] } : p,
+  );
+  const healed = withDefaults({ ...murfRig, ttsModelId: 'falcon-2' }, providers);
   if (healed.ttsModelId !== 'falcon-2.1') throw new Error(`healed to ${healed.ttsModelId}`);
   if (healed.voice !== 'en-US-natalie') throw new Error(`voice became ${healed.voice}`);
   if (healed.ttsLanguage !== 'en-US') throw new Error(`language became ${healed.ttsLanguage}`);
+  const unknown = withDefaults({ ...murfRig, ttsModelId: 'withdrawn' }, providers);
+  if (unknown.ttsModelId !== 'gen2') throw new Error(`an unknown id healed to ${unknown.ttsModelId}`);
   return healed.ttsModelId;
 }, ['falcon-2.1']);
 
+// A rig saved on `saaras:v4-realtime@…` (the catalog's id until 2026-10-20) must
+// come back on the same model under its new id, not drop to models[0] — v3.
 check('withDefaults carries a renamed model id to its new name', () => {
   const sarvamStt: ProviderEntry = {
     id: 'sarvam-stt', name: 'Sarvam Saaras', kind: 'stt', implemented: true, registered: true, ready: true,

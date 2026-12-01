@@ -184,14 +184,10 @@ describe('withDefaults', () => {
     expect(withDefaults(rig({ sttModelId: 'saaras:v4-realtime@balanced' }), PROVIDERS).sttModelId).toBe('saaras:v4@balanced');
   });
 
-  it('carries a stored murf falcon-2 rig onto falcon-2.1', () => {
-    const falcon21 = {
-      ...murfTts,
-      models: murfTts.models.map((model) =>
-        model.id === 'falcon-2' ? { ...model, id: 'falcon-2.1', name: 'falcon-2.1' } : model,
-      ),
-    };
-    const providers = PROVIDERS.map((p) => (p.id === 'murf-tts' ? falcon21 : p));
+  it('carries a stored murf falcon-2 rig onto falcon-2.1, not the first model', () => {
+    const [falcon, gen2] = murfTts.models;
+    const gen2First = { ...murfTts, models: [gen2, falcon] };
+    const providers = PROVIDERS.map((p) => (p.id === 'murf-tts' ? gen2First : p));
     const healed = withDefaults(
       rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2', ttsLanguage: 'en-US', voice: 'en-US-falcon-only' }),
       providers,
@@ -199,6 +195,11 @@ describe('withDefaults', () => {
     expect(healed.ttsModelId).toBe('falcon-2.1');
     expect(healed.voice).toBe('en-US-falcon-only');
     expect(healed.ttsLanguage).toBe('en-US');
+    const unknown = withDefaults(
+      rig({ ttsProviderId: 'murf-tts', ttsModelId: 'withdrawn', ttsLanguage: 'en-US', voice: 'en-US-falcon-only' }),
+      providers,
+    );
+    expect(unknown.ttsModelId).toBe('gen2');
   });
 
   it('does not rename into a model the provider no longer offers', () => {
@@ -325,7 +326,7 @@ describe('switchProvider', () => {
       customVoiceId: '',
     });
     expect(switchProvider(start, PROVIDERS, 'tts', 'murf-tts')).toMatchObject({
-      ttsModelId: 'falcon-2',
+      ttsModelId: 'falcon-2.1',
       ttsLanguage: 'en-US',
       voice: 'en-US-falcon-only',
     });
@@ -407,7 +408,7 @@ describe('switchMode', () => {
 });
 
 describe('switchVoicedModel', () => {
-  const murf = rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2', ttsLanguage: 'en-IN', voice: 'en-US-shared', customVoiceId: 'x' });
+  const murf = rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2.1', ttsLanguage: 'en-IN', voice: 'en-US-shared', customVoiceId: 'x' });
 
   it('keeps a voice the new model shares and resets a language it lacks', () => {
     expect(switchVoicedModel(murf, PROVIDERS, 'tts', 'gen2')).toEqual({

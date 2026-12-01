@@ -501,6 +501,13 @@ describe('priceLeg — vendor arithmetic, USD and INR on every leg', () => {
     }
   });
 
+  it('an unlisted Murf model is unpriced', async () => {
+    const r = await loadRates();
+    const p = r.priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'falcon-9', unit: 'characters', outputUnits: 1000 }));
+    expect(p.cost).toBeUndefined();
+    expect(p.unpricedReason).toBe('No rate on file for murf-tts:falcon-9');
+  });
+
   it('Murf Gen2: $0.03 per 1K characters, the studio rate', async () => {
     const r = await loadRates();
     const p = r.priceLeg(leg({ leg: 'tts', providerId: 'murf-tts', modelId: 'gen2', unit: 'characters', outputUnits: 1000 }));

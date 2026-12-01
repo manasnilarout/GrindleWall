@@ -661,7 +661,7 @@ describe('sharedLanguages', () => {
   });
 
   it('groups every spelling a model lists (Murf en-US, en-IN)', () => {
-    const shared = sharedLanguages(rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2' }), PROVIDERS);
+    const shared = sharedLanguages(rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2.1' }), PROVIDERS);
     expect(shared).toEqual([
       { code: 'en', name: 'English (US)', stt: ['en-IN'], tts: ['en-US', 'en-IN'] },
       { code: 'hi', name: 'Hindi', stt: ['hi-IN'], tts: ['hi-IN'] },
@@ -702,7 +702,7 @@ describe('rowFor', () => {
   });
 
   it('takes the first spelling each leg lists otherwise', () => {
-    const murf = rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2', ttsLanguage: 'hi-IN', voice: 'en-US-shared' });
+    const murf = rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2.1', ttsLanguage: 'hi-IN', voice: 'en-US-shared' });
     const en = sharedLanguages(murf, PROVIDERS).find((o) => o.code === 'en')!;
     expect(rowFor(murf, PROVIDERS, en)).toEqual({ code: 'en', sttLang: 'en-IN', ttsLang: 'en-US', voice: 'en-US-shared' });
   });
@@ -743,7 +743,7 @@ describe('initialRows', () => {
   });
 
   it('round-trips the initial row into a clean export', () => {
-    for (const r of [rig(), rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2', ttsLanguage: 'hi-IN', voice: 'en-US-shared' })]) {
+    for (const r of [rig(), rig({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2.1', ttsLanguage: 'hi-IN', voice: 'en-US-shared' })]) {
       const rows = initialRows(r, [...PROVIDERS, sarvamStt, sarvamTts, murfTts, cartesiaTts]);
       const sel = { languages: rows, name: 'x', provenance: { sessions: ['s'], measuredLanguages: ['hi'] } };
       expect(blocks(checkExportable(r, PROVIDERS, sel, VAD))).toEqual([]);

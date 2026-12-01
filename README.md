@@ -773,7 +773,8 @@ limit.
   page: Falcon 2.1's style is Conversational, and that is the field's default), `rate`, `pitch`,
   and `locale` — which replaces the deprecated `multiNativeLocale`. `volumeOffset` is left unset,
   so Murf keeps the model's own level (the default is 0). The catalog id is `falcon-2.1`. A saved
-  rig or session still naming `falcon-2` is carried onto that id; both price at the Falcon 2.1 rate.
+  rig or start config still naming `falcon-2` is carried onto that id, and the session record stores
+  `falcon-2.1`; both price at the Falcon 2.1 rate.
 - **Bytes.** The docs describe PCM as *"headerless little-endian 16-bit samples"* only on the
   WebSocket page. On HTTP the provider assumes the same, strips a RIFF header if one arrives (even
   split across chunks), and carries an odd byte across chunk boundaries within a response.
@@ -802,9 +803,10 @@ So voices and locales hang off the **model** in `catalog.ts`, not off the provid
 `ModelEntry.voices` / `.languages`, read through `voicesFor()` / `languagesFor()`, whose rule
 is *a model's own list wins*. Changing the model in the UI re-picks any voice or language the
 new model does not offer. The lists themselves are generated: `npm run murf:voices` rewrites
-`src/providers/murf-catalog.ts` from `GET /v1/speech/voices?model=falcon-2.1|gen2`
-(the values the voices reference lists, read 2026-11-30). The table in the repo was fetched
-2026-09-05 with `model=FALCON|GEN2` and has not been regenerated since.
+`src/providers/murf-catalog.ts` from `GET /v1/speech/voices?model=FALCON|GEN2`, the query
+values the committed table was fetched with on 2026-09-05. The voices reference (read
+2026-11-30) lists `model=falcon-2.1` and `model=gen2`; those query values have not been run,
+so the script still sends the measured ones and the table has not been regenerated since.
 
 **2. Gen2 is not on the global host.** It closes with `1008 Gen2 Model is not available in
 global.api.murf.ai`. Each model therefore carries its own transport and host. Falcon answered on

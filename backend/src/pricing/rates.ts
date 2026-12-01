@@ -617,7 +617,6 @@ export const RATES: Record<string, ProviderRates> = {
       // Pricing page: studio-quality synthesis (Gen2) at $0.03 / 1000 characters.
       gen2: murfChars(0.03, MURF_PRICING_SRC, MURF_GEN2_NOTE),
     },
-    fallback: murfChars(0.03, MURF_PRICING_SRC, MURF_GEN2_NOTE),
   },
 };
 

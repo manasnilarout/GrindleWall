@@ -13,6 +13,9 @@ const FRAME_BYTES = (FRAME_MS * CANONICAL_SAMPLE_RATE * 2) / 1000;
 class MockRealtimeSession implements VoiceSession {
   readonly mode: SessionMode = 'realtime';
   readonly label = 'mock-realtime:mock-s2s';
+  get config() {
+    return this.ctx.config;
+  }
 
   private turnId = 0;
   /** Realtime providers bill on audio in both directions, not on tokens. */

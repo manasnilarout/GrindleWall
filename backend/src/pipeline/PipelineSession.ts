@@ -10,7 +10,7 @@ import type {
   TtsStream,
   VoiceSession,
 } from '../providers/types.js';
-import { CANONICAL_SAMPLE_RATE, type LegUsage, type SessionMode } from '../shared/protocol.js';
+import { CANONICAL_SAMPLE_RATE, type LegUsage, type SessionMode, type StartConfig } from '../shared/protocol.js';
 import { TurnMetrics } from '../metrics/TurnMetrics.js';
 import { pcm16DurationMs } from '../audio/pcm.js';
 
@@ -76,6 +76,7 @@ interface Turn {
 export class PipelineSession implements VoiceSession {
   readonly mode: SessionMode = 'pipeline';
   readonly label: string;
+  readonly config: StartConfig;
 
   private sttStream?: SttStream;
   private ttsStream?: TtsStream;
@@ -100,6 +101,7 @@ export class PipelineSession implements VoiceSession {
     private readonly ctx: SessionContext,
     private readonly parts: PipelineParts,
   ) {
+    this.config = ctx.config;
     this.label = `${parts.stt.id}:${parts.sttModel} → ${parts.llm.id}:${parts.llmModel} → ${parts.tts.id}:${parts.ttsModel}`;
     if (ctx.config.systemPrompt.trim()) {
       this.history.push({ role: 'system', content: ctx.config.systemPrompt });

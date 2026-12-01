@@ -122,8 +122,11 @@ describe('createSession: success', () => {
   });
 
   it('an empty model id is treated as "not chosen" and resolves to the first model', () => {
-    const s = createSession(ctx({ ...MOCKS, llmModelId: '' }));
+    const c = ctx({ ...MOCKS, llmModelId: '' });
+    const s = createSession(c);
     expect(s.label).toContain('mock-llm:mock-chat');
+    expect(s.config.llmModelId).toBe('mock-chat');
+    expect(c.config.llmModelId).toBe('');
   });
 
   it('realtime mock needs no env and receives the resolved model id', () => {
@@ -203,11 +206,14 @@ describe('createSession: rejections', () => {
     expect(() => createSession(ctx(config as Partial<StartConfig>))).toThrow(msg);
   });
 
-  it('a saved murf falcon-2 config starts as falcon-2.1', () => {
+  it('a saved murf falcon-2 config is recorded as falcon-2.1', () => {
     vi.stubEnv('MURF_API_KEY', 'k');
-    const s = createSession(ctx({ ...MOCKS, ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2' }));
+    const c = ctx({ ...MOCKS, ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2' });
+    const s = createSession(c);
     expect(s.label).toContain('murf-tts:falcon-2.1');
     expect(s.label).not.toContain('falcon-2:');
+    expect(s.config.ttsModelId).toBe('falcon-2.1');
+    expect(c.config.ttsModelId).toBe('falcon-2');
   });
 
   it('a model id from a different provider of the same kind is refused', () => {

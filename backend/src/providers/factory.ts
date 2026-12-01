@@ -1,3 +1,4 @@
+import type { StartConfig } from '../shared/protocol.js';
 import type {
   LlmProvider,
   RealtimeProvider,
@@ -88,22 +89,41 @@ export function createSession(ctx: SessionContext): VoiceSession {
 
   if (config.mode === 'realtime') {
     const provider = requireFrom(realtimeRegistry, config.realtimeProviderId, 'realtime');
-    const model = requireModel(config.realtimeProviderId!, config.realtimeModelId);
-    return provider.createSession({ ...ctx, config: { ...config, realtimeModelId: model } });
+    const resolved = resolveStartConfig(config);
+    return provider.createSession({ ...ctx, config: resolved });
   }
 
   const stt = requireFrom(sttRegistry, config.sttProviderId, 'stt');
   const llm = requireFrom(llmRegistry, config.llmProviderId, 'llm');
   const tts = requireFrom(ttsRegistry, config.ttsProviderId, 'tts');
+  const resolved = resolveStartConfig(config);
 
-  return new PipelineSession(ctx.sessionId, ctx, {
+  return new PipelineSession(ctx.sessionId, { ...ctx, config: resolved }, {
     stt,
-    sttModel: requireModel(config.sttProviderId!, config.sttModelId),
+    sttModel: resolved.sttModelId!,
     llm,
-    llmModel: requireModel(config.llmProviderId!, config.llmModelId),
+    llmModel: resolved.llmModelId!,
     tts,
-    ttsModel: requireModel(config.ttsProviderId!, config.ttsModelId),
+    ttsModel: resolved.ttsModelId!,
   });
+}
+
+/**
+ * A copy of `config` whose model ids are the ones the catalog lists now.
+ * Providers are validated by `createSession` before this runs, so an unknown
+ * provider still fails as an unknown provider rather than as a missing model.
+ * The caller's object is not modified.
+ */
+function resolveStartConfig(config: StartConfig): StartConfig {
+  if (config.mode === 'realtime') {
+    return { ...config, realtimeModelId: requireModel(config.realtimeProviderId!, config.realtimeModelId) };
+  }
+  return {
+    ...config,
+    sttModelId: requireModel(config.sttProviderId!, config.sttModelId),
+    llmModelId: requireModel(config.llmProviderId!, config.llmModelId),
+    ttsModelId: requireModel(config.ttsProviderId!, config.ttsModelId),
+  };
 }
 
 function requireFrom<T>(registry: Map<string, T>, id: string | undefined, kind: string): T {
@@ -124,9 +144,10 @@ function requireFrom<T>(registry: Map<string, T>, id: string | undefined, kind: 
 }
 
 /**
- * Catalog ids that replaced an older id of the same model. A saved session or
- * a script still naming the old id starts on the model it was already using.
- * The resolved id is what the session records.
+ * Catalog ids that replaced an older id of the same model. A saved rig or a
+ * script still naming the old id starts on the model it was already using.
+ * `resolveStartConfig` writes that id onto the session's config, which is the
+ * object the ledger persists.
  */
 const MODEL_ALIASES: Record<string, Record<string, string>> = {
   // Murf's stream reference (read 2026-11-30) lists `falcon-2.1` and says

@@ -84,7 +84,7 @@ export const murfTts = provider('murf-tts', 'tts', {
   name: 'Murf',
   acceptsVoiceId: true,
   models: [
-    m('falcon-2', {
+    m('falcon-2.1', {
       voices: [m('en-US-falcon-only'), m('en-US-shared')],
       languages: [m('en-US', { name: 'English (US)' }), m('en-IN', { name: 'English (India)' }), m('hi-IN', { name: 'Hindi' })],
     }),
