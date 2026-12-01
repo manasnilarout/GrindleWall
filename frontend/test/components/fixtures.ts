@@ -105,7 +105,7 @@ export const pickerProviders: ProviderEntry[] = [
   { id: 'murf-tts', name: 'Murf Falcon', kind: 'tts', implemented: true, registered: true, ready: true,
     envKeys: ['MURF_API_KEY'], missingEnv: [], acceptsVoiceId: true, voiceIdHint: 'Any Murf voice id.',
     models: [
-      { id: 'falcon-2', name: 'falcon-2',
+      { id: 'falcon-2.1', name: 'falcon-2.1',
         voices: [{ id: 'en-US-natalie', name: 'Natalie (F) · en-US' }],
         languages: [{ id: 'en-US', name: 'English (en-US)' }] },
       { id: 'gen2', name: 'gen2',
@@ -173,7 +173,7 @@ export const baseRig: Rig = {
 
 export const murfRig: Rig = {
   ...baseRig,
-  ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2', voice: 'en-US-natalie', ttsLanguage: 'en-US',
+  ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2.1', voice: 'en-US-natalie', ttsLanguage: 'en-US',
 };
 
 export const cartesiaRig: Rig = {

@@ -31,7 +31,7 @@ describe('voicesFor', () => {
 
   it("prefers a model's own voices over the provider's (Murf)", () => {
     const withProviderVoices: ProviderEntry = { ...murfTts, voices: [m('provider-level')] };
-    expect(ids(voicesFor([withProviderVoices], 'murf-tts', 'falcon-2'))).toEqual(['en-US-falcon-only', 'en-US-shared']);
+    expect(ids(voicesFor([withProviderVoices], 'murf-tts', 'falcon-2.1'))).toEqual(['en-US-falcon-only', 'en-US-shared']);
     expect(ids(voicesFor([withProviderVoices], 'murf-tts', 'gen2'))).toEqual(['en-US-gen2-only', 'en-US-shared']);
   });
 

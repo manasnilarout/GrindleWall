@@ -37,6 +37,12 @@ export interface VoiceSession {
   readonly mode: SessionMode;
   /** Human-readable description of what is actually wired up, e.g. "deepgram:nova-3 -> openai:gpt-4o -> elevenlabs:eleven_flash_v2_5" */
   readonly label: string;
+  /**
+   * The config this session is running, with model ids resolved to the names
+   * the catalog lists now. The ledger persists this object, so a record cannot
+   * keep an old id in `config` and the resolved id on its usage legs.
+   */
+  readonly config: StartConfig;
   start(): Promise<void>;
   pushAudio(chunk: Buffer): void;
   /** Manual turn detection: user released the mic. */

@@ -578,6 +578,9 @@ function absorb(t: Transcript, text: string, speculative: boolean): string {
 class NovaSonicSession implements VoiceSession {
   readonly mode: SessionMode = 'realtime';
   readonly label: string;
+  get config() {
+    return this.ctx.config;
+  }
 
   private readonly modelId: string;
   private readonly profile: NovaModelProfile;

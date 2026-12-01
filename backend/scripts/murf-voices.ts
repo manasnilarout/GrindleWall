@@ -1,10 +1,14 @@
 /**
  * Regenerates `src/providers/murf-catalog.ts` from Murf's live voice list.
  *
- * Falcon 2 and Gen2 each have their OWN voice catalog — 137 and 163 voices with
- * only 100 in common — and asking one model for the other's voice is a hard
- * error ("Invalid voice_id ... not supported for the selected model"). So the
- * list is fetched per model and the UI offers a voice list per model.
+ * Falcon 2.1 and Gen2 each have their OWN voice catalog — 137 and 163 voices,
+ * with 100 in common, on the list fetched 2026-09-05 — and asking one model for
+ * the other's voice is a hard error ("Invalid voice_id ... not supported for
+ * the selected model"). So the list is fetched per model and the UI offers a
+ * voice list per model. The voices reference (read 2026-11-30) lists
+ * `model=falcon-2.1` and `model=gen2`. This script still sends `FALCON` and
+ * `GEN2`, the query values the committed table was fetched with on 2026-09-05.
+ * Those newer query values have not been run against the live API.
  *
  *   npx tsx scripts/murf-voices.ts            # rewrite the catalog module
  *   npx tsx scripts/murf-voices.ts --print    # print it instead, change nothing
@@ -99,7 +103,7 @@ const header = `/**
  *
  *   cd backend && npm run murf:voices
  *
- * Falcon 2 and Gen2 do not share a voice list: ${falcon.length} and ${gen2.length} voices with
+ * Falcon and Gen2 do not share a voice list: ${falcon.length} and ${gen2.length} voices with
  * ${falcon.filter((v) => gen2.some((g) => g.voiceId === v.voiceId)).length} in common. Offering one model the other's voice is a hard
  * error from the vendor, which is why these lists hang off the model rather than
  * off the provider. Read from the live API on ${new Date().toISOString().slice(0, 10)}.

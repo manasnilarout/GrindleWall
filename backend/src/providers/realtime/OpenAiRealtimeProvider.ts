@@ -164,6 +164,9 @@ interface Turn {
 class OpenAiRealtimeSession implements VoiceSession {
   readonly mode: SessionMode = 'realtime';
   readonly label: string;
+  get config() {
+    return this.ctx.config;
+  }
 
   /**
    * The catalog's model id, `@variant` and all — that is what the UI picked and

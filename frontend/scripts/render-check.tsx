@@ -656,7 +656,7 @@ const pickerProviders: ProviderEntry[] = [
   { id: 'murf-tts', name: 'Murf Falcon', kind: 'tts', implemented: true, registered: true, ready: true,
     envKeys: ['MURF_API_KEY'], missingEnv: [], acceptsVoiceId: true, voiceIdHint: 'Any Murf voice id.',
     models: [
-      { id: 'falcon-2', name: 'falcon-2',
+      { id: 'falcon-2.1', name: 'falcon-2.1',
         voices: [{ id: 'en-US-natalie', name: 'Natalie (F) · en-US' }],
         languages: [{ id: 'en-US', name: 'English (en-US)' }] },
       { id: 'gen2', name: 'gen2',
@@ -726,7 +726,7 @@ const baseRig: Rig = {
 };
 const murfRig: Rig = {
   ...baseRig,
-  ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2', voice: 'en-US-natalie', ttsLanguage: 'en-US',
+  ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2.1', voice: 'en-US-natalie', ttsLanguage: 'en-US',
 };
 const picker = (rig: Rig) =>
   renderToString(h(RigBuilder, { providers: pickerProviders, rig, onChange: () => {}, onClose: () => {}, disabled: false }));
@@ -1265,7 +1265,7 @@ check('BenchView holds a disabled placeholder while the report is filed', () => 
   check('envCommandOf emits every provider with its model', () =>
     (['STT=', 'STT_MODEL=', 'LLM=', 'LLM_MODEL=', 'TTS=', 'TTS_MODEL='].every((k) => cmd.includes(k))
       ? cmd
-      : (() => { throw new Error(`missing a key in: ${cmd}`); })()), ['murf-tts', 'falcon-2']);
+      : (() => { throw new Error(`missing a key in: ${cmd}`); })()), ['murf-tts', 'falcon-2.1']);
   // These names are read off backend/scripts/smoke.mjs. A wrong one does not
   // error — it falls back to mock-realtime and reports mock latency as the
   // vendor's — so they are pinned exactly.
@@ -1297,6 +1297,21 @@ check('withDefaults rejects a cross-kind slot', () => {
   if (crossed.sttProviderId === 'murf-tts') throw new Error('a TTS provider survived in the STT slot');
   return crossed.sttProviderId;
 }, ['mock-stt']);
+
+// falcon-2.1 is not the first model in this list, so dropping the rename would
+// land on gen2 and lose the Falcon voice.
+check('withDefaults carries a stored falcon-2 rig onto falcon-2.1, not the first model', () => {
+  const providers = pickerProviders.map((p) =>
+    p.id === 'murf-tts' ? { ...p, models: [p.models[1], p.models[0]] } : p,
+  );
+  const healed = withDefaults({ ...murfRig, ttsModelId: 'falcon-2' }, providers);
+  if (healed.ttsModelId !== 'falcon-2.1') throw new Error(`healed to ${healed.ttsModelId}`);
+  if (healed.voice !== 'en-US-natalie') throw new Error(`voice became ${healed.voice}`);
+  if (healed.ttsLanguage !== 'en-US') throw new Error(`language became ${healed.ttsLanguage}`);
+  const unknown = withDefaults({ ...murfRig, ttsModelId: 'withdrawn' }, providers);
+  if (unknown.ttsModelId !== 'gen2') throw new Error(`an unknown id healed to ${unknown.ttsModelId}`);
+  return healed.ttsModelId;
+}, ['falcon-2.1']);
 
 // A rig saved on `saaras:v4-realtime@…` (the catalog's id until 2026-10-20) must
 // come back on the same model under its new id, not drop to models[0] — v3.

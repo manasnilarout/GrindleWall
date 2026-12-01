@@ -61,7 +61,7 @@ describe('RigRail', () => {
 
   it('a typed voice id shows only for a vendor that takes ids', () => {
     const { container, rerender } = render(<RigRail {...props({ rig: { ...murfRig, customVoiceId: ' en-IN-aarav ' } })} />);
-    expect(cards(container)[2].querySelector('.chain-model')?.textContent).toBe('falcon-2 · voice en-IN-aarav · language en-US');
+    expect(cards(container)[2].querySelector('.chain-model')?.textContent).toBe('falcon-2.1 · voice en-IN-aarav · language en-US');
     rerender(<RigRail {...props({ rig: { ...baseRig, customVoiceId: 'ignored' } })} />);
     expect(cards(container)[2].querySelector('.chain-model')?.textContent).toBe('bulbul:v3 · voice priya · language en-IN');
   });

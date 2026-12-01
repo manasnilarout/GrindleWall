@@ -336,10 +336,12 @@ reference.
 
 ### Murf: verified, and what the docs got wrong
 
-`MurfTtsProvider` was verified against the live API over the WebSocket (2026-09-05) — `falcon-2`
+`MurfTtsProvider` was verified against the live API over the WebSocket (2026-09-05) — Falcon
 ~186ms TTFB on `global.api.murf.ai`, the fastest TTS here; `gen2` ~1.75s. **Since 2026-11-05
-`falcon-2` goes to `POST https://in.api.murf.ai/v1/speech/stream` instead** (India region, HTTP,
-one request per completed segment of whole sentences, never more than one in flight). That path
+Falcon goes to `POST https://in.api.murf.ai/v1/speech/stream` instead** (India region, HTTP,
+one request per completed segment of whole sentences, never more than one in flight). The
+catalog id is `falcon-2.1` and the body sends `model: "falcon-2.1"` (Murf's stream reference,
+read 2026-11-30, lists that value; `falcon-2` is still accepted and uses Falcon 2.1). That path
 is doc-derived and has **never completed a live call**: the ~186ms does not carry over, its TTFB
 includes the LLM's time to finish a segment, and a segment boundary may be a silent gap if Murf
 delivers at ~1x real time. `npm run murf:http:probe` is the check; `MURF_HTTP_URL` points it at

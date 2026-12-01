@@ -223,11 +223,11 @@ handler = (send, msg) => {
 
 /* 10. the catalog cannot offer one model the other model's voice.
    Murf rejects that outright — it is the error that sent us to the live API. */
-const falconVoices = voicesFor('murf-tts', 'falcon-2');
+const falconVoices = voicesFor('murf-tts', 'falcon-2.1');
 const gen2Voices = voicesFor('murf-tts', 'gen2');
 const falconIds = new Set(falconVoices.map((v) => v.id));
 const gen2Ids = new Set(gen2Voices.map((v) => v.id));
-check('falcon-2 has its own voice list', falconVoices.length > 100, `${falconVoices.length}`);
+check('falcon-2.1 has its own voice list', falconVoices.length > 100, `${falconVoices.length}`);
 check('gen2 has its own voice list', gen2Voices.length > 100, `${gen2Voices.length}`);
 check('the two lists genuinely differ',
   [...gen2Ids].some((id) => !falconIds.has(id)) && [...falconIds].some((id) => !gen2Ids.has(id)));
@@ -237,7 +237,7 @@ check('every catalog voice id is locale-prefixed (the docs\' bare names are not)
   [...falconIds, ...gen2Ids].every((id) => /^[a-z]{2}-[a-z]{2,6}-/i.test(id)),
   [...falconIds, ...gen2Ids].filter((id) => !/^[a-z]{2}-[a-z]{2,6}-/i.test(id)).slice(0, 5).join(', '));
 check('each model brings its own locales',
-  languagesFor('murf-tts', 'falcon-2').length > 20 && languagesFor('murf-tts', 'gen2').length > 20);
+  languagesFor('murf-tts', 'falcon-2.1').length > 20 && languagesFor('murf-tts', 'gen2').length > 20);
 
 /* 11. Falcon over HTTP POST /v1/speech/stream: one request per completed segment, in order */
 {

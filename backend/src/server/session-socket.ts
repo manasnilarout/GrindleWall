@@ -200,7 +200,10 @@ export function handleSocket(ws: WebSocket): void {
             events,
             credentials: credentials(),
           });
-          ledger = new UsageLedger(socketId, session.mode, session.label, msg.config);
+          // The session's config, not `msg.config`: model ids there are the ones
+          // the catalog lists now, and the usage legs are priced under those
+          // same ids. Persisting the raw start message would record both.
+          ledger = new UsageLedger(socketId, session.mode, session.label, session.config);
           // Named for the record it belongs to, so <recordId>.wav sits beside
           // <recordId>.json. Armed here, but silent until the mic is opened.
           recorder = config.recordAudio

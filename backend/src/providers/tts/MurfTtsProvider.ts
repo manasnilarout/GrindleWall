@@ -7,7 +7,7 @@ import { MURF_FALCON_LOCALES, MURF_GEN2_LOCALES } from '../murf-catalog.js';
 /**
  * Murf TTS — two transports, one per model.
  *
- *   falcon-2   POST https://in.api.murf.ai/v1/speech/stream          (HTTP, India region)
+ *   falcon-2.1 POST https://in.api.murf.ai/v1/speech/stream          (HTTP, India region)
  *              body {text, voiceId, model, format, sampleRate, channelType, ...}
  *              response: the audio itself, chunked over HTTP
  *   gen2       wss://api.murf.ai/v1/speech/stream-input              (WebSocket, US)
@@ -109,7 +109,7 @@ const IN_HTTP_URL = 'https://in.api.murf.ai/v1/speech/stream';
  * resolves to us-east" — not re-measured, so Gen2 may no longer work here at all.
  */
 const US_WS_BASE = 'wss://api.murf.ai/v1/speech/stream-input';
-const DEFAULT_MODEL = 'falcon-2';
+const DEFAULT_MODEL = 'falcon-2.1';
 
 /**
  * Per-model request profile.

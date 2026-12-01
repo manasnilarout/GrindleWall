@@ -97,6 +97,9 @@ const RENAMED_MODELS: Record<string, string> = {
   // `saaras:v4-realtime` until 2026-10-20.
   'saaras:v4-realtime@fast': 'saaras:v4@fast',
   'saaras:v4-realtime@balanced': 'saaras:v4@balanced',
+  // Murf's streaming model is Falcon 2.1. The catalog offered `falcon-2`
+  // until 2026-11-30; the request was already sent as `falcon-2.1`.
+  'falcon-2': 'falcon-2.1',
 };
 
 /**

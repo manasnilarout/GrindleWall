@@ -266,7 +266,7 @@ describe('App', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
       const tts = [...container.querySelectorAll('.chain-card')][2];
       expect(tts.querySelector('.chain-provider')?.textContent).toBe('Murf Falcon');
-      expect(savedRigs()!.rigs[0]).toMatchObject({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2', voice: 'en-US-natalie' });
+      expect(savedRigs()!.rigs[0]).toMatchObject({ ttsProviderId: 'murf-tts', ttsModelId: 'falcon-2.1', voice: 'en-US-natalie' });
     });
 
     it('opens the voice-stack export with the bench\'s own prompt and turn detection, and closes it', async () => {

@@ -297,7 +297,8 @@ The table below is a **sample, not the file**: `openai-llm` (7 models), `openai-
 | Sarvam Saaras | ₹30 per hour of audio | docs.sarvam.ai |
 | Cartesia Sonic | ~1 credit per character | docs.cartesia.ai |
 | Cartesia Ink-2 / Ink-whisper | 3 / 1 credits per second | docs.cartesia.ai |
-| Murf Falcon | $0.03 per 1K characters — **flagged ambiguous** | help.murf.ai |
+| Murf Falcon 2.1 | $0.01 per 1K characters — **flagged ambiguous** | murf.ai/api/docs/models/falcon-2-1, read 2026-11-30 |
+| Murf Gen2 | $0.03 per 1K characters — **flagged ambiguous** | murf.ai/pricing, read 2026-11-30 |
 
 Three things the table is honest about rather than hiding:
 
@@ -309,8 +310,10 @@ Three things the table is honest about rather than hiding:
   INR, with the vendor's own currency shown bold and the converted figure dimmed, so a conversion is
   never mistaken for a quote. There is no FX feed — the assumed rate (default ₹94.43 per $1) is
   printed in every summary; set `USD_PER_INR` to change it.
-- **Murf's own sources disagree**: the help centre publishes $0.03/1K characters while the product page
-  markets Falcon at "1 cent per minute". That leg is flagged `ambiguous` in the UI.
+- **Murf's own sources disagree.** The Falcon 2.1 page and murf.ai/pricing, both read 2026-11-30,
+  price Falcon 2.1 at 1 cent per 1,000 characters and studio synthesis (Gen2) at $0.03 per 1,000.
+  help.murf.ai still quotes one pay-as-you-go rate of $0.03 per 1,000 and does not name Falcon 2.1.
+  Neither figure has been reconciled against an invoice, so both legs stay flagged `ambiguous`.
 
 A leg with no rate on file is never priced at zero — it is listed as unpriced and the session total is
 labelled a **floor, not a bill**.
@@ -693,7 +696,7 @@ TTS=cartesia-tts TTS_MODEL=sonic-3.6 STT=sarvam-stt STT_MODEL='saaras:v3-realtim
   npx tsx scripts/roundtrip.ts
 ```
 
-## Murf (Falcon 2 TTS)
+## Murf (Falcon 2.1 TTS)
 
 **Murf is TTS only** — there is no Murf STT, so pair it with Saaras or Ink on the input leg.
 Verified end to end against the live API on 2026-09-05 (`murf-tts -> sarvam-stt` round trip,
@@ -702,7 +705,7 @@ Murf's India-region HTTP endpoint, and that path has **not** completed a live ca
 
 | Model | Endpoint now used | TTFB | Voices |
 |---|---|---|---|
-| `falcon-2` | `POST https://in.api.murf.ai/v1/speech/stream` | **unmeasured** | 137 |
+| `falcon-2.1` | `POST https://in.api.murf.ai/v1/speech/stream` | **unmeasured** | 137 |
 | `gen2` | `wss://api.murf.ai/v1/speech/stream-input` | ~1.75s (measured 2026-09-05) | 163 |
 
 The ~186ms (~90ms socket-warm) that made Falcon the fastest TTS here was measured on
@@ -764,10 +767,14 @@ limit.
   request has not released its slot yet; whether that happens immediately is undocumented for HTTP.
   A refused request is surfaced with Murf's text and `Retry-After`, ends the turn, is not billed,
   and is not retried. A retry inside the measured window would hide the failure in the latency.
-- **Body.** `text`, `voiceId`, `model: "falcon-2.1"` (the docs: *"The earlier identifiers falcon-2,
-  falcon2 and FALCON are still accepted and use Falcon 2.1"*), `format: "PCM"`, `sampleRate: 24000`,
-  `channelType: "MONO"`, `style`, `rate`, `pitch`, and `locale` — which replaces the deprecated
-  `multiNativeLocale`. The catalog id stays `falcon-2` so saved sessions and rates still match.
+- **Body.** `text`, `voiceId`, `model: "falcon-2.1"` (the stream reference, read 2026-11-30:
+  *"The earlier identifiers falcon-2, falcon2 and FALCON are still accepted and use Falcon 2.1"*),
+  `format: "PCM"`, `sampleRate: 24000`, `channelType: "MONO"`, `style: "Conversational"` (the same
+  page: Falcon 2.1's style is Conversational, and that is the field's default), `rate`, `pitch`,
+  and `locale` — which replaces the deprecated `multiNativeLocale`. `volumeOffset` is left unset,
+  so Murf keeps the model's own level (the default is 0). The catalog id is `falcon-2.1`. A saved
+  rig or start config still naming `falcon-2` is carried onto that id, and the session record stores
+  `falcon-2.1`; both price at the Falcon 2.1 rate.
 - **Bytes.** The docs describe PCM as *"headerless little-endian 16-bit samples"* only on the
   WebSocket page. On HTTP the provider assumes the same, strips a RIFF header if one arrives (even
   split across chunks), and carries an odd byte across chunk boundaries within a response.
@@ -796,7 +803,10 @@ So voices and locales hang off the **model** in `catalog.ts`, not off the provid
 `ModelEntry.voices` / `.languages`, read through `voicesFor()` / `languagesFor()`, whose rule
 is *a model's own list wins*. Changing the model in the UI re-picks any voice or language the
 new model does not offer. The lists themselves are generated: `npm run murf:voices` rewrites
-`src/providers/murf-catalog.ts` from `GET /v1/speech/voices?model=FALCON|GEN2`.
+`src/providers/murf-catalog.ts` from `GET /v1/speech/voices?model=FALCON|GEN2`, the query
+values the committed table was fetched with on 2026-09-05. The voices reference (read
+2026-11-30) lists `model=falcon-2.1` and `model=gen2`; those query values have not been run,
+so the script still sends the measured ones and the table has not been regenerated since.
 
 **2. Gen2 is not on the global host.** It closes with `1008 Gen2 Model is not available in
 global.api.murf.ai`. Each model therefore carries its own transport and host. Falcon answered on
